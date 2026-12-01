@@ -2,6 +2,8 @@
 
 Narzędzia dla modelu w czacie i dla klientów MCP (`McpAppServer`). Stan na 2026-11-02. Czat pomijamy (model w czacie nie steruje czatem).
 
+Powtarzanie promptu (ponów, wyślij ponownie, edytuj, kopiuj do pola) nie jest w tych zestawach: to akcje na wiadomościach w oknie czatu, a model nie steruje czatem, więc narzędzia MCP tego nie pokrywają.
+
 ## Dwa zestawy, jedna lista
 
 `CompositeToolSet` łączy dwa zestawy (`IMcpToolSet`), więc czat i serwer MCP widzą jedną listę (`imagestudio__...` w czacie):

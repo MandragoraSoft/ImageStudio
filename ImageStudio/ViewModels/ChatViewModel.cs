@@ -273,6 +273,7 @@ public sealed partial class ChatViewModel : ObservableObject
         OnPropertyChanged(nameof(ContextLevel));
         OnPropertyChanged(nameof(ContextText));
         OnPropertyChanged(nameof(ContextBreakdown));
+        OnPropertyChanged(nameof(LastReply));
     }
 
     private ChatOptions? BuildOptions() =>
@@ -289,7 +290,8 @@ public sealed partial class ChatViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SendCommand), nameof(NewChatCommand), nameof(NewIncognitoChatCommand), nameof(AttachImagesCommand),
-                                nameof(PasteImageCommand), nameof(StopCommand), nameof(DeleteSessionCommand), nameof(AnalyzeImagesCommand))]
+                                nameof(PasteImageCommand), nameof(StopCommand), nameof(DeleteSessionCommand), nameof(AnalyzeImagesCommand),
+                                nameof(RegenerateReplyCommand), nameof(ResendMessageCommand), nameof(EditMessageCommand), nameof(CopyMessageToInputCommand))]
     [NotifyPropertyChangedFor(nameof(CanChangeSession))]
     private bool _isSending;
 
@@ -375,13 +377,14 @@ public sealed partial class ChatViewModel : ObservableObject
         return SendMessageAsync(Input.Trim(), Attachments.ToList(), fromInput: true);
     }
 
-    private async Task SendMessageAsync(string question, List<ChatImage> images, bool fromInput)
+    // keepInput: powtórzenie wiadomości (ponów, wyślij ponownie) nie rusza szkicu w polu i nie wpisuje tam treści po cofnięciu tury
+    private async Task SendMessageAsync(string question, List<ChatImage> images, bool fromInput, bool keepInput = false)
     {
         LastCompletedReply = null;
         var sent = new ChatMessage("user", question, Images: images.Count > 0 ? images : null);
         var start = Messages.Count;
         Messages.Add(sent);
-        if (fromInput)
+        if (fromInput && !keepInput)
         {
             Input = "";
             Attachments.Clear();
@@ -515,7 +518,7 @@ public sealed partial class ChatViewModel : ObservableObject
                 {
                     while (Messages.Count > start) Messages.RemoveAt(Messages.Count - 1);
                     // Draft wraca do pól, jeśli użytkownik nie zdążył nic nowego wpisać
-                    if (fromInput && Input.Length == 0)
+                    if (fromInput && !keepInput && Input.Length == 0)
                     {
                         Input = question;
                         if (Attachments.Count == 0) foreach (var image in images) Attachments.Add(image);
@@ -529,8 +532,11 @@ public sealed partial class ChatViewModel : ObservableObject
                 if (Messages.Count == start + 1)
                 {
                     Messages.Remove(sent);
-                    Input = question;
-                    foreach (var image in images) Attachments.Add(image);
+                    if (!keepInput)
+                    {
+                        Input = question;
+                        foreach (var image in images) Attachments.Add(image);
+                    }
                 }
             }
 

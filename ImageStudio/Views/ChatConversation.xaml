@@ -7,6 +7,12 @@
              AllowDrop="True" PreviewDragOver="OnDragOver" PreviewDrop="OnDrop">
     <!-- Rozmowa i pole wpisywania z obrazami (DataContext = ChatViewModel); pliki można przeciągnąć na cały panel -->
     <UserControl.Resources>
+        <local:SameReferenceToVisibilityConverter x:Key="SameRefToVis"/>
+        <Style x:Key="RepeatButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+            <Setter Property="Padding" Value="8,1"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+        </Style>
         <DataTemplate DataType="{x:Type svc:ChatMessage}">
             <Border x:Name="Bubble" Margin="0,0,0,8" Padding="10,6" CornerRadius="8" MaxWidth="680"
                     HorizontalAlignment="Left" BorderThickness="1"
@@ -114,6 +120,35 @@
                     <TextBlock Text="{Binding UsageText}" FontSize="11" Margin="0,4,0,0" Style="{StaticResource MutedTextBlock}"
                                ToolTip="{loc:T chat.tokens.tip}"
                                Visibility="{Binding HasUsage, Converter={StaticResource BoolToVis}}"/>
+                    <!-- Powtarzanie promptu: wiadomość użytkownika (wyślij ponownie, edytuj, kopiuj do pola) i ostatnia odpowiedź asystenta (ponów).
+                         Wiadomości narzędzi nie mają paska. Zwinięte panele nie zajmują miejsca -->
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0"
+                                Visibility="{Binding IsUser, Converter={StaticResource BoolToVis}}">
+                        <Button Content="{loc:T chat.repeat.resend}" Style="{StaticResource RepeatButton}"
+                                ToolTip="{loc:T chat.repeat.resend.tip}" AutomationProperties.Name="{loc:T chat.repeat.resend}"
+                                Command="{Binding DataContext.ResendMessageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"/>
+                        <Button Content="{loc:T chat.repeat.edit}" Style="{StaticResource RepeatButton}"
+                                ToolTip="{loc:T chat.repeat.edit.tip}" AutomationProperties.Name="{loc:T chat.repeat.edit}"
+                                Command="{Binding DataContext.EditMessageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"/>
+                        <Button Content="{loc:T chat.repeat.copy}" Style="{StaticResource RepeatButton}"
+                                ToolTip="{loc:T chat.repeat.copy.tip}" AutomationProperties.Name="{loc:T chat.repeat.copy}"
+                                Command="{Binding DataContext.CopyMessageToInputCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <StackPanel.Visibility>
+                            <MultiBinding Converter="{StaticResource SameRefToVis}">
+                                <Binding/>
+                                <Binding Path="DataContext.LastReply" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                            </MultiBinding>
+                        </StackPanel.Visibility>
+                        <Button Content="{loc:T chat.repeat.regenerate}" Style="{StaticResource RepeatButton}"
+                                ToolTip="{loc:T chat.repeat.regenerate.tip}" AutomationProperties.Name="{loc:T chat.repeat.regenerate}"
+                                Command="{Binding DataContext.RegenerateReplyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"/>
+                    </StackPanel>
                 </StackPanel>
             </Border>
             <DataTemplate.Triggers>

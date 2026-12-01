@@ -17,6 +17,25 @@ Ustawienie `AppSettings.UseStreaming` (Ustawienia → Aplikacja → "Używaj odp
 - Pytanie oraz załączniki wracają do pól bieżącego czatu, ale nie są zapisywane jako szkic po zamknięciu okna.
 - Gdy narzędzie już działało, historia wywołań i wyników zostaje, a przerwane wywołanie dostaje wynik `chat.msg.toolStopped`, żeby użytkownik nie powtórzył jego skutków. `RunToolAsync` ponownie zgłasza anulowanie, więc Stop nie staje się błędem narzędzia.
 
+## Powtarzanie promptu (ponów, wyślij ponownie, edytuj, kopiuj do pola)
+
+Kod: `ChatViewModel.Repeat.cs` (komendy), pasek przycisków w szablonie `ChatMessage` (`Views/ChatConversation.xaml`), testy `ChatRepeatTests` i `ChatRepeatViewTests`.
+
+| Akcja (komenda) | Gdzie pokazana | Efekt |
+|---|---|---|
+| Ponów (`RegenerateReplyCommand`) | tylko ostatnia odpowiedź asystenta bez wywołań narzędzi (`LastReply`) | ucina od poprzedzającej ją wiadomości użytkownika i wysyła ją ponownie |
+| Wyślij ponownie (`ResendMessageCommand`) | każda wiadomość użytkownika | ucina od tej wiadomości (włącznie) i wysyła treść i obrazy ponownie |
+| Edytuj (`EditMessageCommand`) | każda wiadomość użytkownika | ucina od tej wiadomości; treść i obrazy trafiają do pola, użytkownik wysyła zwykłym Wyślij |
+| Kopiuj do pola (`CopyMessageToInputCommand`) | każda wiadomość użytkownika | tylko wstawia treść i obrazy do pola; rozmowa zostaje |
+
+Zasady:
+- Wszystkie komendy są wyłączone przy `IsSending`. Wiadomości spoza `Messages` są ignorowane. Wiadomości `tool` nie mają paska.
+- `keepInput: true` (Ponów, Wyślij ponownie): szkic w polu nie jest ruszany, a po cofnięciu tury przy błędzie lub Stop treść nie trafia do pustego pola (tylko jest odrzucana).
+- Ucinanie zakresu z wiadomością `tool` lub `HasToolCalls` pyta `Confirm` (narzędzia mogły już zmienić pliki, pamięć lub galerię). Bez okna dialogów (`null`) przy takim zakresie nic nie ucina.
+- Edytuj i Kopiuj do pola przy niepustym szkicu pytają o nadpisanie. Bez okna dialogów szkicu nie nadpisują.
+- Brak dodatkowego zapisu sesji: Edytuj i Kopiuj do pola nie zapisują nic poza zwykłym zapisem po turze. Edytor promptu używa tego samego `ChatConversation`, więc akcje działają też tam.
+- `LastReply` to właściwość wyliczana z `Messages`, odświeżana w `RefreshContext` przy każdej zmianie listy. Widok wiąże przyciski przez `SameReferenceToVisibilityConverter` (porównanie referencji, nie treści).
+
 ## Zużycie tokenów w czacie
 
 `ChatReply.Usage` (`TokenUsage`: wejście, wyjście, z cache) czyta `OpenAiCompat` z `usage` w kilku formatach (`prompt_tokens_details.cached_tokens`, `prompt_cache_hit_tokens`, `cache_read_input_tokens`); trafia do `ChatMessage.Usage` i jest pokazywane pod odpowiedzią (`UsageText`). Zero oznacza brak trafienia, a brak wartości — brak informacji od dostawcy. Aplikacja nie przechowuje cache modelu: działa on po stronie dostawcy, automatycznie dla wspieranych modeli. Trafienie wymaga zgodnego prefiksu i nie jest gwarantowane; modyfikacja kontekstu lub usunięcie starych obrazów z żądania może go zmienić. Niektórzy dostawcy naliczają koszt zapisu cache.
