@@ -59,6 +59,7 @@ Pliki w `docs/dev/` czytaj na żądanie, gdy zadanie dotyka danego obszaru (to z
 | Galeria obrazów i wideo, miniatury, zakładka Głos (mowa, mikrofon, galeria głosu) | [docs/dev/media-gallery-voice.md](docs/dev/media-gallery-voice.md) |
 | Tłumaczenia PL/EN: `Loc`, `{loc:T}`, reguły, pułapki, co zostaje po polsku | [docs/dev/localization.md](docs/dev/localization.md) |
 | Testy: `TestApp`, atrapy, pułapki | [docs/dev/testing.md](docs/dev/testing.md) |
+| Spójność zakładek: wspólne i osobne elementy Generowania, Edycji, Wideo, Czatu, Głosu; wspólne kontrolki | [docs/dev/tab-consistency.md](docs/dev/tab-consistency.md) |
 | Narzędzia MCP aplikacji (`StudioApi`, `AppControlTools`) i CLI `ImageStudio.exe mcp` | [docs/dev/app-control-coverage.md](docs/dev/app-control-coverage.md) |
 | Magazyny chmurowe: konfiguracja dla użytkownika | [docs/storage-google-drive.md](docs/storage-google-drive.md), [docs/storage-onedrive.md](docs/storage-onedrive.md), [docs/storage-mega.md](docs/storage-mega.md) |
 | Magazyn wyników, moduły chmury (OneDrive, Google Drive, MEGA), logowanie w zakładce Zapis | [docs/dev/architecture.md](docs/dev/architecture.md) |

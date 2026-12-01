@@ -20,6 +20,8 @@ public static class StudioDefaults
     public const int MinPixels = 64;
     public const int MaxPixels = 4096;
     public const int MaxVideoSeconds = 60;
+    public const int VideoReferenceMinSide = 300;   // najmniejszy krótszy bok referencji wideo (wymóg modelu)
+    public const int VideoReferenceMaxSide = 6000;  // najdłuższy bok referencji wideo (wymóg modelu)
     public const int MaxEditSide = 1536;  // dłuższy bok wyniku edycji bez podanych wymiarów
     public const double MinSpeed = 0.25;
     public const double MaxSpeed = 4.0;

@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media.Imaging;
 
-namespace ImageStudio.Tabs.Edit;
+namespace ImageStudio.Views;
 
 public sealed class ReferenceThumbnailConverter : IValueConverter
 {

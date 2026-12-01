@@ -60,19 +60,9 @@
                         <Button Content="{loc:T common.pasteClipboard}" Padding="10,6" Style="{StaticResource SecondaryButton}" Command="{Binding PasteVideoAttachmentCommand}"
                                 ToolTip="{loc:T video.paste.tip}"/>
                     </StackPanel>
-                    <ListBox ItemsSource="{Binding VideoAttachments}" Height="110">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <DockPanel ToolTip="{Binding Source}">
-                                    <Button DockPanel.Dock="Right" Content="×" Width="26" Padding="0" Margin="6,0,0,0"
-                                            Style="{StaticResource SecondaryButton}"
-                                            Command="{Binding DataContext.RemoveVideoAttachmentCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                            CommandParameter="{Binding}"/>
-                                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                                </DockPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                    <views:ReferenceList ShowPrimary="False" ItemsSource="{Binding VideoAttachments}" MoveCommand="{Binding MoveVideoAttachmentCommand}"
+                                         MoveLeftCommand="{Binding MoveVideoAttachmentLeftCommand}" MoveRightCommand="{Binding MoveVideoAttachmentRightCommand}"
+                                         RemoveCommand="{Binding RemoveVideoAttachmentCommand}" AutomationName="{loc:T common.inputImages}"/>
                     <TextBlock Text="{Binding VideoHint}" TextWrapping="Wrap" Margin="0,4,0,0"
                                Foreground="{DynamicResource WarningBrush}"/>
                 </StackPanel>

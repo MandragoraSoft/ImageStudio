@@ -62,8 +62,10 @@ public sealed partial class MainViewModel
         get
         {
             if (VideoAttachments.Count == 0) return "";
-            return SelectedVideoModel is { AcceptsImage: false }
-                ? Loc.T("video.msg.noImages")
+            if (SelectedVideoModel is { AcceptsImage: false }) return Loc.T("video.msg.noImages");
+            // Dwa obrazy to pierwsza i ostatnia klatka: przy dwóch kolejność ma znaczenie
+            return VideoAttachments.Count == 2
+                ? Loc.T("video.msg.orderHint")
                 : Loc.T("video.msg.attachmentsHint", VideoAttachments.Count);
         }
     }
@@ -95,6 +97,44 @@ public sealed partial class MainViewModel
 
     [RelayCommand]
     private void ClearVideoAttachments() => VideoAttachments.Clear();
+
+    private int VideoAttachmentIndex(ReferenceItem? item)
+    {
+        for (var i = 0; i < VideoAttachments.Count; i++)
+            if (ReferenceEquals(VideoAttachments[i], item)) return i;
+        return -1;
+    }
+
+    private bool CanMoveVideoAttachmentLeft(ReferenceItem? item) => VideoAttachmentIndex(item) > 0;
+    private bool CanMoveVideoAttachmentRight(ReferenceItem? item)
+    {
+        var index = VideoAttachmentIndex(item);
+        return index >= 0 && index < VideoAttachments.Count - 1;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanMoveVideoAttachmentLeft))]
+    private void MoveVideoAttachmentLeft(ReferenceItem? item)
+    {
+        var index = VideoAttachmentIndex(item);
+        if (index > 0) MoveVideoAttachment([index, index - 1]);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanMoveVideoAttachmentRight))]
+    private void MoveVideoAttachmentRight(ReferenceItem? item)
+    {
+        var index = VideoAttachmentIndex(item);
+        if (index >= 0 && index < VideoAttachments.Count - 1) MoveVideoAttachment([index, index + 1]);
+    }
+
+    [RelayCommand]
+    private void MoveVideoAttachment(int[]? indices)
+    {
+        if (indices is not { Length: 2 }) return;
+        var from = indices[0];
+        var to = indices[1];
+        if (from < 0 || from >= VideoAttachments.Count || to < 0 || to >= VideoAttachments.Count || from == to) return;
+        VideoAttachments.Move(from, to);
+    }
 
     [RelayCommand(CanExecute = nameof(CanPickOrCopy))]
     private void PasteVideoAttachment()

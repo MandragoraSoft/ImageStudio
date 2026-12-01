@@ -368,6 +368,29 @@ public sealed class StudioApiTests : IDisposable
     }
 
     [Fact]
+    public async Task Video_reference_below_the_minimum_side_is_enlarged_and_reported()
+    {
+        var small = TempFile("small.png", TestImages.Png(264, 392));
+
+        var result = await _studio.GenerateVideoAsync(new VideoGenerationRequest("fala", null, 5, "9:16", [small]));
+
+        var sent = Assert.Single(_provider.LastVideoAttachments!);
+        Assert.Equal((300, 445), TestImages.Size(sent.Bytes));
+        Assert.Single(result.Warnings!);
+    }
+
+    [Fact]
+    public async Task Video_reference_within_limits_is_sent_unchanged_without_warning()
+    {
+        var normal = TempFile("normal.png", TestImages.Png(1000, 1000));
+
+        var result = await _studio.GenerateVideoAsync(new VideoGenerationRequest("fala", null, 5, "1:1", [normal]));
+
+        Assert.Equal((1000, 1000), TestImages.Size(_provider.LastVideoAttachments![0].Bytes));
+        Assert.Null(result.Warnings);
+    }
+
+    [Fact]
     public async Task Edit_negative_prompt_reaches_the_provider_and_is_recorded_when_sent()
     {
         var reference = TempFile("ref.png", TestImages.Png(4, 4));

@@ -25,6 +25,25 @@ public static class ImageFitter
         return (output.ToArray(), "image/png");
     }
 
+    // Dopasowuje obraz do zakresu boków: krótszy bok poniżej minSide powiększa do minSide, dłuższy powyżej maxSide zmniejsza.
+    // W granicach zwraca oryginalne bajty; zmieniony obraz koduje jako PNG.
+    public static (byte[] Bytes, string Mime, bool Changed) ClampSide(byte[] source, int minSide, int maxSide)
+    {
+        var frame = BitmapDecoder.Create(new MemoryStream(source), BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        var shortest = Math.Min(frame.PixelWidth, frame.PixelHeight);
+        var longest = Math.Max(frame.PixelWidth, frame.PixelHeight);
+        var scale = longest > maxSide ? maxSide / (double)longest
+                  : shortest < minSide ? minSide / (double)shortest
+                  : 1.0;
+        if (scale == 1.0) return (source, MimeOf(source), false);
+
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(new TransformedBitmap(frame, new ScaleTransform(scale, scale))));
+        using var output = new MemoryStream();
+        encoder.Save(output);
+        return (output.ToArray(), "image/png", true);
+    }
+
     internal static string MimeOf(byte[] bytes) => bytes switch
     {
         [0xFF, 0xD8, ..] => "image/jpeg",

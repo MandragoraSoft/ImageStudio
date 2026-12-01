@@ -50,6 +50,38 @@ public class ChatImageTests
     }
 
     [Fact]
+    public void Clamp_upscales_a_short_side_keeping_the_ratio()
+    {
+        var (bytes, mime, changed) = ImageFitter.ClampSide(TestImages.Png(264, 392), 300, 6000);
+
+        Assert.True(changed);
+        Assert.Equal("image/png", mime);
+        Assert.Equal(300, TestImages.Size(bytes).Width);
+        Assert.Equal(445, TestImages.Size(bytes).Height);  // 392 × 300/264 = 445,45 → Math.Round
+    }
+
+    [Fact]
+    public void Clamp_downscales_a_long_side_above_the_limit()
+    {
+        var (bytes, _, changed) = ImageFitter.ClampSide(TestImages.Png(7000, 3000), 300, 6000);
+
+        Assert.True(changed);
+        Assert.Equal((6000, 2571), TestImages.Size(bytes));
+    }
+
+    [Fact]
+    public void Clamp_leaves_images_within_the_limits_untouched()
+    {
+        var png = TestImages.Png(1000, 1000);
+
+        var (bytes, mime, changed) = ImageFitter.ClampSide(png, 300, 6000);
+
+        Assert.False(changed);
+        Assert.Same(png, bytes);
+        Assert.Equal("image/png", mime);
+    }
+
+    [Fact]
     public void Downscale_rejects_data_that_is_not_an_image()
     {
         Assert.ThrowsAny<Exception>(() => ImageFitter.Downscale([1, 2, 3, 4, 5], 100));

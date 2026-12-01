@@ -214,14 +214,16 @@ public sealed class StudioApi(Func<IAiProvider> provider, IMediaStorage storage,
 
         var id = ResolveModel("video", request.Model, Catalog?.Video);
         var paths = await ResolveImagesAsync(request.Attachments ?? [], ct);
-        var files = paths.Select(p => (Bytes: File.ReadAllBytes(p), Mime: MimeOf(p))).ToList();
+        var warnings = new List<string>();
+        var clamped = paths.Select(p => ImageFitter.ClampSide(File.ReadAllBytes(p), StudioDefaults.VideoReferenceMinSide, StudioDefaults.VideoReferenceMaxSide)).ToList();
+        var files = clamped.Select(c => (c.Bytes, c.Mime)).ToList();
+        if (clamped.Count(c => c.Changed) is var resized and > 0) warnings.Add(Loc.T("video.msg.resized", resized));
         var estimate = Catalog?.Pricing.GetValueOrDefault(id)?.PriceNow is { } now ? now * request.Duration : (decimal?)null;
 
         // System to tylko część tekstu promptu (API wideo nie ma roli system); bez niego prompt idzie bez zmian
         var prompt = string.IsNullOrWhiteSpace(request.SystemPrompt) ? request.Prompt : Compose(request.SystemPrompt, request.Prompt);
         using var _ = activity?.Begin("Generowanie wideo");
         var negative = TrimmedOrNull(request.NegativePrompt);
-        var warnings = new List<string>();
         var videoOptions = new VideoOptions(negative, outcome =>
         {
             if (AddNegativeWarning(warnings, outcome, id)) request.Progress?.Invoke(warnings[^1]);

@@ -86,6 +86,7 @@ internal class FakeProvider : IAiProvider
     // Edycja z opcjami (kształt wyniku): zapamiętuje opcje i działa jak zwykła edycja
     public ImageEditOptions? LastEditOptions { get; private set; }
     public VideoOptions? LastVideoOptions { get; private set; }
+    public IReadOnlyList<(byte[] Bytes, string Mime)>? LastVideoAttachments { get; private set; }
 
     // Ustawione: atrapa zgłasza ten wynik, gdy dostaje niepusty negatywny prompt (null = model go przyjmuje)
     public NegativePromptOutcome? NegativeOutcome { get; set; }
@@ -103,6 +104,7 @@ internal class FakeProvider : IAiProvider
                                                 Action<string>? progress = null, CancellationToken ct = default)
     {
         LastVideo = (model, prompt, duration, aspectRatio, attachments.Count);
+        LastVideoAttachments = attachments;
         return OnGenerateVideo is { } run ? Task.FromResult(run(model, prompt, duration, aspectRatio, attachments.Count)) : throw new NotSupportedException();
     }
 

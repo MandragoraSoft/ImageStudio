@@ -7,6 +7,7 @@ using ImageStudio.Localization;
 using ImageStudio.Services;
 using ImageStudio.Tabs.Edit;
 using ImageStudio.ViewModels;
+using ImageStudio.Views;
 
 namespace ImageStudio.Tests;
 
@@ -157,7 +158,7 @@ public sealed class ReferenceOrderTests : IDisposable
             {
                 window.Show();
                 window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
-                var list = (ListBox)panel.FindName("ReferenceList");
+                var list = FindAll<ListBox>(FindAll<ReferenceList>(panel).Single()).Single();
                 Assert.Same(vm.References, list.ItemsSource);
                 Assert.Equal(2, list.Items.Count);
                 Assert.Equal(2, FindAll<Image>(list).Count(image => image.Source is not null));
@@ -177,6 +178,42 @@ public sealed class ReferenceOrderTests : IDisposable
                 remove.Command.Execute(remove.CommandParameter);
                 Assert.Equal(a, Assert.Single(vm.References).Path);
                 Assert.Equal(40, vm.SourceImage!.PixelWidth);
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    [Fact]
+    public void Reference_list_without_ShowPrimary_hides_the_primary_label_and_collapses_when_empty()
+    {
+        WpfHost.Run(() =>
+        {
+            var a = Picture("a.png", 40, 20);
+            using var app = TestApp.Create(dialogs: new FakeDialogs { PickResult = [a] });
+            var vm = app.Vm;
+            vm.AddReferencesCommand.Execute(null);
+            var control = new ReferenceList
+            {
+                ItemsSource = vm.References,
+                MoveCommand = vm.MoveReferenceCommand,
+                MoveLeftCommand = vm.MoveReferenceLeftCommand,
+                MoveRightCommand = vm.MoveReferenceRightCommand,
+                RemoveCommand = vm.RemoveReferenceCommand,
+                ShowPrimary = false,
+            };
+            var window = new Window { Content = control, Width = 600, Height = 800, ShowInTaskbar = false };
+            try
+            {
+                window.Show();
+                window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                var list = FindAll<ListBox>(control).Single();
+                Assert.Equal(Visibility.Visible, list.Visibility);
+                var tile = (ListBoxItem)list.ItemContainerGenerator.ContainerFromIndex(0);
+                Assert.DoesNotContain(FindAll<TextBlock>(tile), text => text.Text == Loc.T("edit.refs.primary") && text.Visibility == Visibility.Visible);
+
+                vm.ClearReferencesCommand.Execute(null);
+                window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                Assert.Equal(Visibility.Collapsed, list.Visibility);
             }
             finally { window.Close(); }
         });

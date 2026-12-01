@@ -270,6 +270,8 @@ public sealed partial class MainViewModel : ObservableObject
         VideoAttachments.CollectionChanged += (_, _) =>
         {
             GenerateVideoCommand.NotifyCanExecuteChanged();
+            MoveVideoAttachmentLeftCommand.NotifyCanExecuteChanged();
+            MoveVideoAttachmentRightCommand.NotifyCanExecuteChanged();
             OnPropertyChanged(nameof(VideoHint));
         };
 
